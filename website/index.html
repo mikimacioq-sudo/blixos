@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blix OS 0.1 — x86 &amp; ARM64</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-badge">b</span>
+        <span class="brand-blix">Blix</span><span class="brand-os">OS</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#pobierz">Pobierz</a>
+        <a href="#funkcje">Możliwości</a>
+        <a href="#terminal">Terminal</a>
+        <a href="#pamiec">Pamięć</a>
+        <a href="#architektury">x86 / ARM64</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="kicker">Blix OS v0.1 • Rust no_std • x86 / AArch64</div>
+          <h1>Mały system tekstowy pisany od zera.</h1>
+          <p class="lead">
+            Własny bootloader MBR, przerwania <code>IDT</code>/<code>PIC</code>, trwały system plików
+            <strong>BlixFS</strong> na dysku, pulpit <strong>SVVIEW</strong>, 15 gier oraz osobny port na
+            architekturę <strong>ARM64</strong>. Bez sterty i bez zewnętrznych bibliotek.
+          </p>
+          <div class="hero-actions">
+            <a href="#pobierz" class="btn btn-primary">Pobierz obrazy</a>
+            <a href="#terminal" class="btn btn-secondary">Podgląd terminala</a>
+          </div>
+          <div class="hero-stats">
+            <div><strong>59 KB</strong><span>jądro x86</span></div>
+            <div><strong>19 KB</strong><span>jądro ARM64</span></div>
+            <div><strong>15</strong><span>gier</span></div>
+            <div><strong>0 B</strong><span>sterty</span></div>
+          </div>
+        </div>
+        <div class="hero-logo-card">
+          <img src="assets/blix-logo.jpg" alt="Logo Blix OS" class="logo-img" />
+          <p class="logo-caption">Blix OS v0.1 • x86 MBR &amp; AArch64</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pobierz" class="section section-alt">
+      <div class="container">
+        <h2>Pobieranie</h2>
+        <p class="section-sub">Gotowe pliki binarne z folderu <code>downloads/</code> do uruchomienia w VirtualBox, QEMU lub na pendrive USB (Legacy BIOS).</p>
+        <div class="dl-grid">
+          <article class="dl-card">
+            <div class="dl-head">
+              <span class="dl-tag">x86 • VirtualBox / USB</span>
+              <span class="dl-size">1 474 560 B</span>
+            </div>
+            <h3>Blix OS x86 (MBR)</h3>
+            <p>Bootloader 16→32-bit, przerwania <code>IDT/PIC</code>, pulpit <strong>SVVIEW</strong>, <strong>BlixFS</strong> na <code>LBA 160</code>, port <code>COM1</code> i 15 gier.</p>
+            <div class="dl-hash">
+              <span>SHA-256:</span>
+              <code id="hash-x86">468f77f03f626a451d38579a1a4459712d803067c3e9a68d11fddff083917d17</code>
+              <button class="copy-btn" type="button" data-copy="hash-x86">Kopiuj</button>
+            </div>
+            <div class="dl-actions">
+              <a class="btn btn-primary btn-block" href="downloads/blix-os-x86.img" download="blix-os-x86.img">Pobierz blix-os-x86.img</a>
+            </div>
+          </article>
+
+          <article class="dl-card">
+            <div class="dl-head">
+              <span class="dl-tag">ARM64 • QEMU virt</span>
+              <span class="dl-size">19.6 KB / 85.6 KB</span>
+            </div>
+            <h3>Blix OS ARM64 (AArch64)</h3>
+            <p>Natywny port na ARMv8-A z <code>PL011 UART0</code>, timerem <code>CNTVCT_EL0</code>, <code>PSCI</code>, <strong>BlixFS</strong>, skryptami i 6 grami.</p>
+            <div class="dl-hash">
+              <span>SHA-256:</span>
+              <code id="hash-arm-bin">90b01ecaa5acd5216e519d018e5b61c7e102458202630b39553a7992597b70de</code>
+              <button class="copy-btn" type="button" data-copy="hash-arm-bin">Kopiuj</button>
+            </div>
+            <div class="dl-actions dual">
+              <a class="btn btn-primary" href="downloads/blix-os-arm.bin" download="blix-os-arm.bin">Pobierz .bin</a>
+              <a class="btn btn-secondary" href="downloads/blix-os-arm.elf" download="blix-os-arm.elf">Pobierz .elf</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="cmd-box">
+          <div class="cmd-box-head">
+            <span>Uruchomienie wersji ARM64 w QEMU (<code>virt</code>)</span>
+            <button class="copy-btn" type="button" data-copy="cmd-arm-run">Kopiuj</button>
+          </div>
+          <pre id="cmd-arm-run">qemu-system-aarch64 -machine virt -cpu cortex-a53 -m 16M -nographic -kernel blix-os-arm.elf</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="funkcje" class="section">
+      <div class="container">
+        <h2>Możliwości systemu</h2>
+        <p class="section-sub">Podstawowe komponenty zaimplementowane bezpośrednio na sprzęcie w Rust <code>no_std</code>.</p>
+        <div class="grid-3">
+          <article class="card">
+            <h3>Bootloader MBR i przerwania</h3>
+            <p>Sektor startowy ładuje jądro 32-bit flat PM, sprawdza pamięć (<code>INT 15h</code>) i obsługuje <code>IRQ0</code>/<code>IRQ1</code> z instrukcją <code>hlt</code>.</p>
+          </article>
+          <article class="card">
+            <h3>System plików BlixFS</h3>
+            <p>Do 16 plików po 512 B z sumą kontrolną FNV-1a zapisywaną na <code>LBA 160</code>. Obsługa <code>save</code>, <code>load</code> oraz <code>import.bat</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Pulpit SVVIEW i ustawienia</h3>
+            <p>Tryb pulpitu z ikonami, menedżerem plików, zegarem RTC, motywami terminala i zapisem konfiguracji do <code>blix.cfg</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Skrypty, zmienne i potoki</h3>
+            <p>Pliki <code>.blx</code>, skrypt startowy <code>autoexec.blx</code>, zmienne <code>set x=1</code> / <code>$x</code>, <code>repeat</code> oraz operatory <code>&gt;</code>, <code>&gt;&gt;</code> i <code>|</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Narzędzia i I/O</h3>
+            <p>Edytor <code>edit</code>, <code>calc</code>, <code>base</code>, <code>hexdump</code>, <code>diskread</code>, <code>peek</code>/<code>poke</code>, <code>inb</code>/<code>outb</code>, <code>COM1</code>, <code>piano</code> i <code>poweroff</code>.</p>
+          </article>
+          <article class="card">
+            <h3>15 wbudowanych gier</h3>
+            <p>Snake, Pong, Breakout, Flappy Blix, Labirynt, Saper 6×6, Wisielec, RPS, Dodger, MathQuiz, Memory, Catcher, TTT, Guess i Refleks.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="terminal" class="section section-alt">
+      <div class="container">
+        <h2>Podgląd terminala</h2>
+        <p class="section-sub">Działa historia (↑/↓), <code>Tab</code>, zmienne (<code>set imie=Jan</code>), <code>base 42</code>, <code>calc (12+8)*3</code>, <code>man</code> oraz <code>demo.blx</code>.</p>
+        <div class="terminal-window">
+          <div class="terminal-bar">
+            <strong>blix-os-v0.1</strong>
+            <span>VGA 80×25 • symulator</span>
+          </div>
+          <div id="term-output" class="terminal-body"></div>
+          <form id="term-form" class="terminal-input-row" autocomplete="off">
+            <span class="prompt"><span class="p-green">blix</span>&gt;</span>
+            <input id="term-input" type="text" spellcheck="false" placeholder="Wpisz komendę i Enter..." />
+          </form>
+        </div>
+        <div class="quick-cmds">
+          <button type="button" class="chip" data-cmd="help">help</button>
+          <button type="button" class="chip" data-cmd="ls">ls</button>
+          <button type="button" class="chip" data-cmd="sysinfo">sysinfo</button>
+          <button type="button" class="chip" data-cmd="games">games</button>
+          <button type="button" class="chip" data-cmd="base 42">base 42</button>
+          <button type="button" class="chip" data-cmd="calc (12+8)*3">calc (12+8)*3</button>
+          <button type="button" class="chip" data-cmd="demo.blx">demo.blx</button>
+          <button type="button" class="chip" data-cmd="clear">clear</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="pamiec" class="section">
+      <div class="container">
+        <h2>Mapa pamięci (x86)</h2>
+        <p class="section-sub">Stały układ bez dynamicznej alokacji sterty.</p>
+        <div class="mem-grid">
+          <div class="mem-row"><code>0x0000 – 0x04FF</code><span>IVT + BIOS Data Area</span><strong>1 280 B</strong></div>
+          <div class="mem-row"><code>0x0500 – 0x07FF</code><span>Scratch + bufor dyskowy BIOS INT 13h</span><strong>768 B</strong></div>
+          <div class="mem-row highlight"><code>0x0800 – 0x2BFF</code><span>BlixFS (16 plików × 512 B)</span><strong>9 KB</strong></div>
+          <div class="mem-row"><code>0x6800 – 0x7BFF</code><span>Stos jądra (32-bit PM)</span><strong>5 KB</strong></div>
+          <div class="mem-row"><code>0x7C00 – 0x7DFF</code><span>Bootloader MBR (sygnatura 0x55AA)</span><strong>512 B</strong></div>
+          <div class="mem-row highlight-blue"><code>0x7E00 – 0x17DFF</code><span>Jądro Blix OS (Rust no_std, 15 gier, SVVIEW)</span><strong>59 313 B / 64 KB</strong></div>
+          <div class="mem-row"><code>0xB8000</code><span>Bufor tekstowy VGA 80×25 (VRAM)</span><strong>4 000 B</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architektury" class="section section-alt">
+      <div class="container">
+        <h2>Porównanie wersji x86 i ARM64</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Element</th>
+                <th>Blix OS x86</th>
+                <th>Blix OS ARM64</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Target Rust</td><td><code>i686-unknown-linux-musl</code></td><td><code>aarch64-unknown-none</code></td></tr>
+              <tr><td>Start</td><td>MBR 16-bit → 32-bit PM</td><td>AArch64 <code>_start</code> @ <code>0x40000000</code></td></tr>
+              <tr><td>Konsola</td><td>VGA 80×25 + PS/2 + COM1</td><td>PL011 UART0 @ <code>0x09000000</code></td></tr>
+              <tr><td>Timer / IRQ</td><td>IDT + 8259 PIC + PIT Ch.0</td><td>ARM Generic Timer (<code>CNTVCT_EL0</code>)</td></tr>
+              <tr><td>Zasilanie</td><td>8042 reset / ACPI ports</td><td>ARM PSCI (<code>HVC #0</code>)</td></tr>
+              <tr><td>Rozmiar</td><td>59 313 B (obraz 1.44 MB)</td><td>19 652 B (.bin) / 85 632 B (.elf)</td></tr>
+              <tr><td>Uruchomienie</td><td>VirtualBox (<code>run.bat</code>), USB</td><td>QEMU <code>virt</code> (<code>cortex-a53</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="container">
+        <h2>Pytania i odpowiedzi</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Jak uruchomić Blix OS x86 w VirtualBox?</summary>
+            <p>Utwórz maszynę <em>Other / Other/Unknown (32-bit)</em> z 16 MB RAM, tryb BIOS, dodaj kontroler <strong>Floppy</strong> i podepnij plik <code>blix-os-x86.img</code>.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Jak wgrać własne pliki do systemu?</summary>
+            <p>Wrzuć pliki <code>.txt</code> lub skrypty <code>.blx</code> (do 512 B) do folderu <code>user_files/</code> i uruchom <code>import.bat</code>. W systemie wpisz nazwę pliku, żeby go uruchomić, lub <code>save</code>, żeby zapisać na dysk.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Czy system uruchomi się z pendrive USB?</summary>
+            <p>Tak — nagraj <code>blix-os-x86.img</code> przez <code>.\write-usb.ps1</code> (PowerShell jako Administrator) albo w <strong>Rufusie</strong> (tryb <strong>DD / Raw image</strong>) i wyłącz Secure Boot (Legacy BIOS / CSM).</p>
+          </details>
+          <details class="faq-item">
+            <summary>Czy można wyjść poza limit 64 KB RAM?</summary>
+            <p>Jądro działa w trybie 32-bit flat PM (GDT na 4 GB), a tryb <strong>SVVIEW</strong> zdejmuje sztuczny limit 64 KB. Dla programów wymagających &gt;1 MB RAM na realnym sprzęcie trzeba jeszcze włączyć linię A20 i dodać prosty alokator.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span><strong>Blix OS 0.1</strong> — Rust <code>no_std</code> (x86 &amp; ARM64)</span>
+      <span>Pliki do pobrania: <code>downloads/</code></span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

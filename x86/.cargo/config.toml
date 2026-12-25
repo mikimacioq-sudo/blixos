@@ -1,0 +1,15 @@
+[build]
+target = "i686-unknown-linux-musl"
+
+[target.i686-unknown-linux-musl]
+rustflags = [
+    "-C", "linker-flavor=ld.lld",
+    "-C", "link-self-contained=no",
+    "-C", "link-arg=-Tlinker.ld",
+    "-C", "link-arg=--gc-sections",
+    "-C", "link-arg=--oformat=elf32-i386",
+    "-C", "relocation-model=static",
+    "-C", "target-feature=-sse,-sse2",
+    "-C", "no-redzone",
+    "-C", "force-unwind-tables=no",
+]

@@ -1,0 +1,8 @@
+# Moj wlasny skrypt uruchomiony z user_files/!
+banner HELLO USER
+echo Ten plik zostal wgrany z folderu user_files!
+echo Uruchom go wpisujac: hello.blx
+calc (10+5)*4
+beep 440 80
+beep 554 80
+beep 659 120
